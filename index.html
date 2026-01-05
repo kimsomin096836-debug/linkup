@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LINKUP 참가 신청</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin:0; background:#0b0b0f; color:#fff; }
+    .wrap { max-width:520px; margin:0 auto; padding:28px 18px 40px; }
+    .card { background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10); border-radius:18px; padding:18px; }
+    .title { font-size:22px; font-weight:700; margin:10px 0 6px; }
+    .sub { opacity:.8; line-height:1.5; margin:0 0 14px; }
+    label { display:block; font-size:13px; opacity:.85; margin:14px 0 6px; }
+    input, select, button, textarea {
+      width:100%; box-sizing:border-box; border-radius:12px; border:1px solid rgba(255,255,255,0.14);
+      padding:12px 12px; background: rgba(255,255,255,0.06); color:#fff; outline:none;
+    }
+    input::placeholder { color: rgba(255,255,255,0.45); }
+    .row { display:flex; gap:10px; }
+    .row > div { flex:1; }
+    .btn { margin-top:16px; background:#fff; color:#111; font-weight:700; cursor:pointer; border:none; }
+    .fine { font-size:12px; opacity:.7; margin-top:10px; line-height:1.5; }
+    .ok { display:none; margin-top:12px; padding:12px; border-radius:12px; background: rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.25); }
+    .err { display:none; margin-top:12px; padding:12px; border-radius:12px; background: rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.25); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">LINKUP PARTY</div>
+      <p class="sub">신청 접수 후 확인을 거쳐 <b>문자(SMS)</b>로 안내드립니다.<br/>Thank you for signing up.</p>
+
+      <form id="f">
+        <label>이름 (실명)</label>
+        <input name="name" placeholder="예: 김소민" required />
+
+        <label>휴대폰 번호 (하이픈 없이)</label>
+        <input name="phone" placeholder="01012345678" inputmode="numeric" required />
+
+        <label>참여 날짜</label>
+        <select name="date" required>
+          <option value="">선택해주세요</option>
+          <option>1월 11일(토)</option>
+          <option>1월 18일(토)</option>
+          <option>1월 25일(토)</option>
+        </select>
+
+        <label>요청사항 (선택)</label>
+        <textarea name="note" rows="3" placeholder="있으면 적어주세요"></textarea>
+
+        <label style="margin-top:16px;">
+          <input type="checkbox" name="agree" required />
+          <span style="margin-left:6px;">[필수] 승인제 운영 및 문자 안내에 동의합니다.</span>
+        </label>
+
+        <button class="btn" type="submit">참가 신청하기</button>
+
+        <div id="ok" class="ok">신청이 접수되었습니다. 문자로 안내드릴게요 🙌</div>
+        <div id="err" class="err">전송에 실패했어요. 잠시 후 다시 시도해주세요.</div>
+
+        <div class="fine">
+          ※ 제출 후 문자 수신이 되지 않으면 번호를 확인해주세요.<br/>
+          ※ This page is powered by LINKUP.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ✅ 1) 여기 Make Webhook URL 넣기
+    const https://hook.eu1.make.com/78kf133ooadr6958kugv4ugt9ls4psgq = "여기에_너의_Make_Webhook_URL_붙여넣기";
+
+    // ✅ 2) (선택) 간단한 비밀키 - Make에서 필터로 체크 가능
+    const SECRET = "linkup_secret_2026";
+
+    const f = document.getElementById("f");
+    const ok = document.getElementById("ok");
+    const err = document.getElementById("err");
+
+    function normalizePhone(p) {
+      return (p || "").replace(/[^\d]/g, ""); // 숫자만
+    }
+
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      ok.style.display = "none";
+      err.style.display = "none";
+
+      const data = Object.fromEntries(new FormData(f).entries());
+      data.phone = normalizePhone(data.phone);
+      data.secret = SECRET;
+      data.submittedAt = new Date().toISOString();
+
+      try {
+        const res = await fetch(MAKE_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        // Make는 200/202이면 대부분 성공
+        if (res.ok) {
+          ok.style.display = "block";
+          f.reset();
+        } else {
+          err.style.display = "block";
+        }
+      } catch (e2) {
+        err.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
